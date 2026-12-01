@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kiểm tra hiểu vai trò — Nhóm 06 IT135IU</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #131a2e;
+      --card-border: #243052;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --success: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top, #172040 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px 14px 48px;
+    }
+    .no-select {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .container { width: 100%; max-width: 780px; position: relative; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 26px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+    .watermark {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0.055;
+      background-repeat: repeat;
+      display: none;
+    }
+    h1 { margin: 0 0 8px; font-size: 1.55rem; line-height: 1.3; }
+    h2 { margin: 0 0 12px; font-size: 1.25rem; }
+    p { color: var(--muted); line-height: 1.55; margin: 0 0 14px; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(99, 102, 241, 0.18);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      margin-bottom: 10px;
+    }
+    .rules {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 16px 0 20px;
+      font-size: 0.93rem;
+    }
+    .rules ul { margin: 6px 0 0; padding-left: 18px; color: #cbd5e1; }
+    .rules li { margin-bottom: 6px; line-height: 1.45; }
+    label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 0.95rem; }
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: var(--text);
+      font-size: 1rem;
+      margin-bottom: 16px;
+      outline: none;
+    }
+    select:focus { border-color: var(--primary); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.08s;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn:active { transform: scale(0.99); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .timer-pill {
+      font-weight: 700;
+      font-size: 1.05rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.2);
+      color: #c7d2fe;
+      min-width: 72px;
+      text-align: center;
+    }
+    .timer-pill.warn { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+    .timer-pill.danger { background: rgba(239, 68, 68, 0.25); color: #fca5a5; animation: pulse 0.6s infinite; }
+    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #6366f1, #22d3ee);
+      width: 100%;
+      transition: width 0.2s linear;
+    }
+    .progress-fill.warn { background: var(--warn); }
+    .progress-fill.danger { background: var(--danger); }
+
+    .question-text {
+      font-size: 1.13rem;
+      font-weight: 600;
+      line-height: 1.5;
+      margin-bottom: 18px;
+      color: #f8fafc;
+    }
+    .options { display: grid; gap: 10px; }
+    .opt-btn {
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid #2b385d;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      cursor: pointer;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      transition: border-color 0.12s, background 0.12s, transform 0.06s;
+    }
+    .opt-btn:hover { border-color: #818cf8; background: #17223f; }
+    .opt-btn:active { transform: scale(0.995); }
+    .opt-letter {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: #1e293b;
+      color: #a5b4fc;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .alert-banner {
+      display: none;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin: 16px 0 20px;
+    }
+    .stat-box {
+      background: #0f172a;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+    .stat-val { font-size: 1.4rem; font-weight: 700; color: #fff; }
+    .stat-lbl { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+    .pass { color: var(--success); }
+    .fail { color: var(--danger); }
+    .review-item {
+      background: #0f172a;
+      border: 1px solid #263354;
+      border-left: 4px solid var(--danger);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      font-size: 0.92rem;
+    }
+    .review-item .q { font-weight: 600; color: #f8fafc; margin-bottom: 6px; }
+    .review-item .ans-ok { color: #6ee7b7; margin-bottom: 4px; }
+    .review-item .ans-you { color: #fca5a5; margin-bottom: 4px; }
+    .review-item .expl { color: var(--muted); font-size: 0.88rem; line-height: 1.5; }
+    .hidden { display: none !important; }
+    .footer-note { text-align: center; margin-top: 14px; font-size: 0.8rem; color: #64748b; }
+  </style>
+</head>
+<body>
+  <div id="watermark" class="watermark"></div>
+  <div class="container">
+    <!-- START SCREEN -->
+    <div id="screen-start" class="card">
+      <span class="badge">Nhóm 06 · IT135IU · Kiểm tra 7 Vai trò</span>
+      <h1>Bài kiểm tra: Hiểu vai trò của nhau</h1>
+      <p>41 câu hỏi trắc nghiệm bao phủ toàn bộ 7 vai trò (số liệu, lý do quyết định, luồng bàn giao và hạn chế). Mục tiêu: <strong>đạt ≥ 80%</strong> (tối thiểu 33/41 câu).</p>
+      <div class="rules">
+        <strong>Quy định làm bài (đọc kỹ trước khi bấm Bắt đầu):</strong>
+        <ul>
+          <li>⏱️ Thời gian từng câu: <strong>25 – 35 giây</strong> (tùy độ dài câu hỏi và 4 đáp án). Hết giờ tự chuyển câu, <strong>không thể quay lại</strong>.</li>
+          <li>🔀 Thứ tự câu hỏi và 4 đáp án được <strong>xáo trộn ngẫu nhiên</strong> cho từng người.</li>
+          <li>🚫 <strong>Chặn copy / chuột phải</strong> và <strong>giám sát rời màn hình</strong>: mọi lần chuyển tab đều được ghi nhận; nếu rời màn hình quá <strong>1,5 giây</strong>, câu đang làm sẽ bị <strong>tự động khóa (0 điểm)</strong>.</li>
+          <li>🔒 Đáp án được <strong>chấm trực tiếp trên máy chủ</strong>. Mỗi thành viên chỉ làm <strong>1 lượt duy nhất</strong>.</li>
+        </ul>
+      </div>
+      <label for="student-select">Chọn tên của bạn:</label>
+      <select id="student-select">
+        <option value="">-- Chọn thành viên Nhóm 06 --</option>
+        <option value="Triết (Product Owner)">Triết — Product Owner</option>
+        <option value="Huy (Data Engineer)">Huy — Data Engineer</option>
+        <option value="Nguyên (Data Analyst 2)">Nguyên — Data Analyst 2</option>
+        <option value="Tân (Data Analyst 1)">Tân — Data Analyst 1</option>
+        <option value="Doanh (Visualisation Lead)">Doanh — Visualisation Lead</option>
+        <option value="Phương (Reproducibility Lead)">Phương — Reproducibility Lead</option>
+        <option value="Thiện (Ethics & Privacy)">Thiện — Ethics &amp; Privacy Officer</option>
+      </select>
+      <div id="start-error" class="alert-banner"></div>
+      <button id="btn-start" class="btn">Bắt đầu làm bài (41 câu)</button>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="screen-quiz" class="card no-select hidden">
+      <div id="cheat-banner" class="alert-banner"></div>
+      <div class="top-bar">
+        <div>
+          <strong id="q-counter">Câu 1 / 41</strong> · <span id="q-student"></span>
+        </div>
+        <div id="timer-pill" class="timer-pill">30s</div>
+      </div>
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+      <div id="question-text" class="question-text"></div>
+      <div id="options-container" class="options"></div>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div id="screen-result" class="card hidden">
+      <span class="badge">Hoàn thành bài kiểm tra</span>
+      <h1 id="res-title">Đang chấm điểm trên máy chủ...</h1>
+      <p id="res-sync-status">Vui lòng chờ vài giây, không đóng trang.</p>
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div id="res-score" class="stat-val">--/41</div>
+          <div class="stat-lbl">Số câu đúng</div>
+        </div>
+        <div class="stat-box">
+          <div id="res-pct" class="stat-val">--%</div>
+          <div class="stat-lbl">Tỷ lệ đúng (Mục tiêu ≥ 80%)</div>
+        </div>
+        <div class="stat-box">
+          <div id="res-time" class="stat-val">0s</div>
+          <div class="stat-lbl">Tổng thời gian</div>
+        </div>
+        <div class="stat-box">
+          <div id="res-tabs" class="stat-val">0</div>
+          <div class="stat-lbl">Lần chuyển tab / rời cửa sổ</div>
+        </div>
+      </div>
+      <h2>Xem lại các câu trả lời sai / bỏ qua</h2>
+      <div id="review-list"></div>
+    </div>
+
+    <div class="footer-note">Nhóm 06 · IT135IU · Hệ thống khảo bài nội bộ</div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://vhtzdijpupmwcmvkhhcp.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZodHpkaWpwdXBtd2NtdmtoaGNwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMjg3NDksImV4cCI6MjExMTcwNDc0OX0.QcERehy2C_xl2xELa_hSnMI2paHbbkbdRxpGrX4iiA4";
+    const QUESTIONS = [{"id": 1, "q": "[Triết - PO] Đâu KHÔNG phải là công việc chính của Product Owner (Triết) trong dự án?", "o": ["Xác định mục tiêu và phạm vi dự án theo yêu cầu đề bài", "Xác định yêu cầu và ưu tiên các công việc quan trọng", "Trực tiếp chịu trách nhiệm thực hiện toàn bộ phần code làm sạch và vẽ biểu đồ", "Kết nối dữ liệu, phân tích và trực quan hóa cùng hướng đến mục tiêu chung"], "t": 35}, {"id": 2, "q": "[Triết - PO] Trong dự án, Triết đã bàn giao trực tiếp sản phẩm nào cho Tân và Phương?", "o": ["File df_clean.csv và cleaning log", "8 quyết định chung và phần câu hỏi ở đầu notebook", "4 file biểu đồ PNG và chart plan", "Thông tin giấy phép CC BY 4.0 và file requirements.txt"], "t": 30}, {"id": 3, "q": "[Huy - DE] Bộ dữ liệu Airbnb Sicily (Inside Airbnb) được tải vào ngày nào và thuộc snapshot nào?", "o": ["Tải 01–02/07/2026, snapshot 27/09/2026", "Tải 27/09/2026, snapshot 01–02/07/2026", "Tải 27/09/2026, snapshot 01–02/09/2026", "Tải 23/11/2026, snapshot 01–02/07/2026"], "t": 30}, {"id": 4, "q": "[Huy - DE] File listings.csv ban đầu có kích thước bao nhiêu và Huy đã dùng usecols giữ lại bao nhiêu cột?", "o": ["51.864 dòng × 90 cột; giữ lại 14 cột", "56.873 dòng × 90 cột; giữ lại 17 cột", "56.873 dòng × 90 cột; giữ lại 14 cột", "56.873 dòng × 76 cột; giữ lại 14 cột"], "t": 30}, {"id": 5, "q": "[Huy - DE] Trong 76 cột bị loại bỏ khỏi listings.csv, phân loại chi tiết nào sau đây là ĐÚNG?", "o": ["10 cột định danh host, 18 cột thông tin host khác, 48 cột không cần thiết", "14 cột định danh host, 14 cột thông tin host khác, 48 cột không cần thiết", "18 cột định danh host, 10 cột thông tin host khác, 48 cột không cần thiết", "10 cột định danh host, 28 cột thông tin host khác, 38 cột không cần thiết"], "t": 35}, {"id": 6, "q": "[Huy - DE] Vì sao Huy chọn dùng file reviews.csv thay vì file review chi tiết?", "o": ["Vì file review chi tiết không có cột listing_id và date", "Vì reviews.csv chỉ có listing_id và date, tránh dữ liệu cá nhân (reviewer_id, reviewer_name, comments)", "Vì reviews.csv đã được tính sẵn reviews_count cho từng listing", "Vì file review chi tiết không thuộc giấy phép CC BY 4.0"], "t": 35}, {"id": 7, "q": "[Huy - DE] Con số nào sau đây về file reviews.csv là CHÍNH XÁC?", "o": ["1.301.042 dòng; 40.373 listing có review; 16.501 listing không có review", "1.301.042 dòng; 51.864 listing có review; 5.009 listing không có review", "1.031.042 dòng; 40.373 listing có review; 16.501 listing không có review", "1.301.042 dòng; 40.373 listing có review; 14.000 listing không có review"], "t": 35}, {"id": 8, "q": "[Huy - DE] Khi merge bảng review đã tổng hợp vào listings, vì sao Huy dùng left join kèm validate='one_to_one'?", "o": ["Để xóa các listing chưa có review và gộp các ID trùng nhau", "Để giữ đủ 56.873 listing (kể cả chưa có review) và báo lỗi ngay nếu có ID trùng", "Để giữ lại cả 4 listing chỉ xuất hiện trong reviews.csv", "Để tự động điền giá bị thiếu bằng số lượng review"], "t": 35}, {"id": 9, "q": "[Huy - DE] Cấu trúc 23 cột của bảng df_clean (51.864 dòng) được tạo thành từ đâu?", "o": ["14 cột gốc + 6 cột từ merge review + 3 cột tạo khi làm sạch", "14 cột gốc + 3 cột từ merge review + 6 cột tạo khi làm sạch", "17 cột gốc + 3 cột từ merge review + 3 cột tạo khi làm sạch", "12 cột gốc + 5 cột từ merge review + 6 cột tạo khi làm sạch"], "t": 30}, {"id": 10, "q": "[Huy - DE] Hạn chế đặc biệt của bước merge reviews.csv mà Huy chỉ ra là gì?", "o": ["Làm tăng gấp đôi số dòng của bảng listings", "Không tạo thêm thông tin độc lập vì trùng với number_of_reviews, first_review, last_review đã có trong listings.csv", "Bị lệch 669 listing giữa reviews_count và number_of_reviews", "Không thể chạy trên pandas phiên bản mới"], "t": 35}, {"id": 11, "q": "[Nguyên - DA2] Cleaning log do Nguyên viết gồm những phần nào và nhận danh sách cột giữ/loại từ ai?", "o": ["Mục A, B, C và 14 bước làm sạch; nhận danh sách cột từ Huy", "Mục A, B và 10 bước làm sạch; nhận danh sách cột từ Thiện", "Mục A, B, C và 14 bước làm sạch; nhận danh sách cột từ Triết", "Mục A, B, C, D và 8 bước làm sạch; nhận danh sách cột từ Phương"], "t": 35}, {"id": 12, "q": "[Nguyên - DA2] Vì sao Nguyên xóa 5.009 dòng thiếu giá nhưng KHÔNG xóa các listing có giá cực đoan?", "o": ["Vì giá cực đoan chỉ có 14 dòng nên không ảnh hưởng gì", "Vì thiếu giá thì không so sánh được, còn giá cực đoan không chứng minh được là nhập sai và đề tài đang tìm giá cao", "Vì pandas không cho phép xóa giá cực đoan sau khi merge", "Vì toàn bộ giá cực đoan đều thuộc nhóm Hotel room"], "t": 35}, {"id": 13, "q": "[Nguyên - DA2] Bộ 6 cột nào sau đây được tạo thêm trong quá trình làm sạch?", "o": ["bathrooms, amenities_count, minimum_nights_flag, high_price_per_guest_flag, low_price_per_guest_flag, price_outlier", "bedrooms, amenities_count, reviews_count, high_price_per_guest_flag, low_price_per_guest_flag, price_outlier", "bathrooms, amenities_count, reviews_count, first_review_date, last_review_date, price_outlier", "bathrooms, bedrooms_flag, minimum_nights_flag, expected_price, price_diff, price_outlier"], "t": 35}, {"id": 14, "q": "[Nguyên - DA2] Ở bước 12–14 của cleaning log, ngưỡng fence giá/khách toàn cục (log10) và số listing bị gắn cờ là bao nhiêu?", "o": ["Cao $507.97 (40 listing), thấp $2.58 (14 listing); cờ theo loại phòng: 669 listing", "Cao $507.97 (14 listing), thấp $2.58 (40 listing); cờ theo loại phòng: 798 listing", "Cao $179.81 (40 listing), thấp $2.58 (14 listing); cờ theo loại phòng: 669 listing", "Cao $507.97 (40 listing), thấp $24.83 (14 listing); cờ theo loại phòng: 430 listing"], "t": 35}, {"id": 15, "q": "[Nguyên - DA2] Nguyên đã thử nghiệm các ngưỡng kích thước nhóm nào và có bao nhiêu nhóm khu vực × loại phòng thực tế?", "o": ["Ngưỡng 5, 10, 20, 30, 50; có 705 nhóm (trên 1.488 tổ hợp có thể)", "Ngưỡng 10, 20, 50, 100; có 449 nhóm (trên 705 tổ hợp có thể)", "Ngưỡng 5, 10, 15, 20, 25; có 705 nhóm (trên 1.000 tổ hợp có thể)", "Ngưỡng 5, 10, 20, 30, 50; có 256 nhóm (trên 1.488 tổ hợp có thể)"], "t": 35}, {"id": 16, "q": "[Nguyên - DA2] Trong descriptive_price_distribution.csv, các chỉ số phân phối giá/khách nào sau đây là ĐÚNG?", "o": ["Median $35.79, mean $46.51, max $61,160.55, skewness 188.71", "Median $46.51, mean $35.79, max $22,123.64, skewness 188.71", "Median $35.79, mean $52.81, max $61,160.55, skewness 18.87", "Median $34.91, mean $46.51, max $61,160.55, skewness 188.71"], "t": 35}, {"id": 17, "q": "[Nguyên - DA2] Hạn chế trong bước kiểm tra tọa độ địa lý mà Nguyên đã nêu là gì?", "o": ["Không có cột latitude và longitude trong 14 cột giữ lại", "Chỉ kiểm tra theo khoảng giá trị (bounding box), không so với ranh giới thật của đảo Sicily", "Đã xóa nhầm các listing nằm ngoài trung tâm thành phố", "Tọa độ bị làm tròn nên không tính được khoảng cách tới biển"], "t": 35}, {"id": 18, "q": "[Tân - DA1] Giá kỳ vọng của một listing được Tân tính như thế nào?", "o": ["Mean giá/khách của nhóm (khu vực × loại phòng); nhóm < 20 dùng mean toàn Sicily", "Median giá/khách của nhóm (khu vực × loại phòng); nhóm < 20 mượn median của loại phòng", "Median giá/khách của nhóm (khu vực × loại phòng × số phòng ngủ); nhóm < 20 thì loại bỏ", "Median tổng giá phòng theo từng khu vực, không phân biệt loại phòng"], "t": 35}, {"id": 19, "q": "[Tân - DA1] Một listing bị xếp vào trạng thái 'gắn cờ' (flagged) khi thỏa mãn điều kiện nào?", "o": ["Chỉ cần giá/khách vượt Q3 + 1.5×IQR trên thang tuyến tính", "Vượt fence Q3 + 1.5×IQR (trên log10) VÀ số amenities không cao hơn median nhóm cùng loại phòng, cùng số phòng ngủ", "Vượt fence Q3 + 1.5×IQR (trên log10) HOẶC thiếu thông tin số phòng ngủ", "Giá/khách cao hơn $507.97 và chưa có review nào"], "t": 35}, {"id": 20, "q": "[Tân - DA1] Trong 798 listing vượt fence (theo khu vực × loại phòng), phân rã chi tiết nào sau đây là ĐÚNG?", "o": ["68 thiếu số phòng ngủ, 300 được amenities giải thích, 430 bị gắn cờ", "430 thiếu số phòng ngủ, 300 được amenities giải thích, 68 bị gắn cờ", "68 được amenities giải thích, 300 thiếu số phòng ngủ, 430 bị gắn cờ", "129 thiếu số phòng ngủ, 239 được amenities giải thích, 430 bị gắn cờ"], "t": 35}, {"id": 21, "q": "[Tân - DA1] Vì sao cleaning log cũ (Nguyên) ghi 669 outlier trong khi Quyết định 4 (Tân) ra 798 listing vượt fence?", "o": ["Do Tân dùng thang tuyến tính còn Nguyên dùng log10", "Do khác cách chia nhóm: cleaning log tính theo loại phòng (669), còn Quyết định 4 tính theo khu vực × loại phòng (798)", "Do Nguyên chưa xóa 5.009 dòng thiếu giá", "Do một trong hai người tính nhầm công thức IQR"], "t": 35}, {"id": 22, "q": "[Tân - DA1] Phân bố 3 trạng thái cuối của 51.864 listing trong F8_status_counts.csv là gì?", "o": ["430 gắn cờ (0,83%), 43.575 không gắn cờ (84,02%), 7.859 không đủ dữ liệu (15,15%)", "798 gắn cờ (1,54%), 43.207 không gắn cờ (83,31%), 7.859 không đủ dữ liệu (15,15%)", "669 gắn cờ (1,29%), 43.336 không gắn cờ (83,56%), 7.859 không đủ dữ liệu (15,15%)", "430 gắn cờ (0,83%), 45.000 không gắn cờ (86,77%), 6.434 không đủ dữ liệu (12,40%)"], "t": 35}, {"id": 23, "q": "[Tân - DA1] Tương quan Spearman giữa giá mỗi khách và số amenities có giá trị khoảng bao nhiêu, và điều gì xảy ra khi bỏ các listing bị gắn cờ?", "o": ["Khoảng 0,65 (khá mạnh); bỏ listing gắn cờ thì giảm còn 0,20", "Khoảng 0,05 (rất yếu); bỏ listing gắn cờ thì kết quả gần như không đổi", "Khoảng -0,35 (nghịch biến vừa); bỏ listing gắn cờ thì chuyển sang dương", "Khoảng 0,25 (yếu); bỏ listing gắn cờ thì tăng lên 0,50"], "t": 35}, {"id": 24, "q": "[Tân - DA1] Hai loại phòng nào bị thiếu thông tin số phòng ngủ nặng nhất, và median giá/khách cao nhất thuộc loại phòng nào?", "o": ["Thiếu nặng nhất: Private room (65,1%) & Hotel room (49,4%); median cao nhất: Hotel room ($43.35)", "Thiếu nặng nhất: Entire home (65,1%) & Shared room (49,4%); median cao nhất: Private room ($39.44)", "Thiếu nặng nhất: Private room (49,4%) & Hotel room (65,1%); median cao nhất: Entire home ($34.91)", "Thiếu nặng nhất: Shared room (65,1%) & Hotel room (49,4%); median cao nhất: Hotel room ($43.35)"], "t": 35}, {"id": 25, "q": "[Doanh - Vis] 4 biểu đồ Doanh vẽ theo chart plan được lưu dưới định dạng nào và ở thư mục nào trong repo?", "o": ["Định dạng SVG trong thư mục Output_tables", "Định dạng PNG trong thư mục outputs/images", "Định dạng PDF trong thư mục charts/final", "Định dạng JPG trong thư mục docs/figures"], "t": 30}, {"id": 26, "q": "[Doanh - Vis] Cặp bàn giao file nào sau đây cho Doanh để vẽ 4 biểu đồ là CHÍNH XÁC?", "o": ["Nhận descriptive_price_distribution.csv & groups_below_thresholds.csv từ Nguyên; F8_status_counts.csv & F8_listing_flags.csv từ Tân", "Nhận F8_status_counts.csv từ Nguyên; descriptive_price_distribution.csv từ Tân", "Nhận cả 4 file bảng tóm tắt trực tiếp từ Huy", "Nhận groups_below_thresholds.csv từ Phương; F8_listing_flags.csv từ Thiện"], "t": 35}, {"id": 27, "q": "[Doanh - Vis] Vì sao Chart 2 và Chart 3 dùng thang log cho giá, và sự đánh đổi (hạn chế) của thang log là gì?", "o": ["Vì giá phân phối chuẩn; đánh đổi là không vẽ được median", "Vì giá lệch phải cực mạnh nên thang tuyến tính dồn hết vào 1 cột; đánh đổi là giá cực đoan trông nhỏ hơn thực tế", "Vì thang log tự động xóa các outlier trên $507.97; đánh đổi là mất 40 listing", "Vì yêu cầu bắt buộc của matplotlib; đánh đổi là không ghi được nhãn trục"], "t": 35}, {"id": 28, "q": "[Doanh - Vis] Trên Chart 3 (giá theo loại phòng), vì sao râu hộp (whiskers) đi từ min đến max, và 2 giá cao nhất là bao nhiêu?", "o": ["Để giấu giá cực đoan; max $507.97 (Entire home) và $179.81 (Private room)", "Để không giấu giá cực đoan; max $22,123.64 (Entire home/apt) và $61,160.55 (Private room)", "Để khớp với fence 1.5×IQR; max $61,160.55 (Entire home/apt) và $22,123.64 (Private room)", "Để làm hộp Hotel room rộng hơn; max $61,160.55 (Hotel room) và $22,123.64 (Shared room)"], "t": 35}, {"id": 29, "q": "[Doanh - Vis] Khi giảng viên hỏi 'Chỉ 0,83% bị gắn cờ, vậy có ít listing định giá quá cao không?', cách trả lời ĐÚNG nhất là gì?", "o": ["Đúng, vì dưới 1% chứng minh thị trường Airbnb Sicily định giá rất hợp lý", "Chưa chắc: gắn cờ chỉ là tín hiệu sàng lọc theo quy tắc nhóm (không phải bằng chứng), và còn 15,15% (7.859) chưa đánh giá được do thiếu số phòng ngủ", "Sai, vì thực tế phải cộng thêm 669 listing từ cleaning log", "Chưa chắc, vì Hotel room (178) và Shared room (60) chưa được tính vào mẫu 51.864"], "t": 35}, {"id": 30, "q": "[Phương - Repro] Mục 'Responsible use and reproducibility' chiếm bao nhiêu % điểm, và 3 file Phương giao Huy nộp lên Blackboard là gì?", "o": ["10% điểm; 3 file gồm: .ipynb, .csv, .txt link repo", "20% điểm; 3 file gồm: notebook .ipynb, file PDF, file text chứa link repo", "20% điểm; 3 file gồm: notebook .ipynb, listings.csv, README.md", "40% điểm; 3 file gồm: notebook .ipynb, file PDF, thư mục Output_tables"], "t": 35}, {"id": 31, "q": "[Phương - Repro] Vì sao Phương bắt buộc chạy 'Restart & Run All' thay vì chạy lẻ từng ô trước khi nộp?", "o": ["Để giảm dung lượng file .ipynb trước khi xuất PDF", "Vì chạy từng ô có thể còn lưu biến cũ trong bộ nhớ và che giấu lỗi thật", "Vì chỉ Restart & Run All mới kích hoạt được random seed = 42", "Vì GitHub không chấp nhận notebook chạy từng ô"], "t": 30}, {"id": 32, "q": "[Phương - Repro] Phương đã xuất file PDF của notebook bằng cách nào và hạn chế của cách này là gì?", "o": ["Xuất trực tiếp bằng LaTeX trong Jupyter; hạn chế là mất dấu tiếng Việt", "Xuất ra HTML rồi in thành PDF bằng Chrome; hạn chế là ngắt trang có thể khác giữa các lần xuất", "Chụp ảnh màn hình từng ô rồi ghép vào Word; hạn chế là ảnh bị mờ", "Xuất bằng Google Colab Print; hạn chế là không hiển thị được 4 biểu đồ PNG"], "t": 35}, {"id": 33, "q": "[Phương - Repro] Giá trị random seed trong notebook là bao nhiêu và hạn chế của nó hiện tại là gì?", "o": ["Seed = 0; làm chậm tốc độ chạy Spearman", "Seed = 42; hiện chưa làm thay đổi kết quả vì pipeline chỉ dùng median, quantile, group-by, Spearman (không có bước ngẫu nhiên)", "Seed = 42; chỉ có tác dụng trên máy chạy Windows", "Seed = 2026; làm thay đổi thứ tự 705 nhóm so sánh giữa các lần chạy"], "t": 35}, {"id": 34, "q": "[Phương - Repro] Notebook tự chứng minh chạy lại đúng trên máy khác bằng cơ chế nào?", "o": ["So sánh mã hash MD5 của file PDF xuất ra", "Dùng các lệnh assert tự kiểm tra mốc số liệu (56.873; 5.009; 51.864×23; 507.97/2.58; 40/14/669; 705 nhóm), sai sẽ dừng ngay", "Tự động tải lại dữ liệu mới nhất từ Inside Airbnb mỗi lần chạy", "Gửi email báo cáo cho Phương khi chạy xong ô cuối"], "t": 35}, {"id": 35, "q": "[Phương - Repro] Thư mục Output_tables trên GitHub repo chứa gì và vì sao KHÔNG commit file F8_listing_flags?", "o": ["Chứa cả dữ liệu gốc lẫn bảng tổng hợp; không commit F8_listing_flags vì file quá nặng (>100MB)", "Chỉ giữ bảng tổng hợp; F8_listing_flags là bảng từng listing nên chỉ lưu local để tuân thủ chính sách Inside Airbnb và không phơi ID từng listing", "Chỉ giữ 4 biểu đồ PNG; F8_listing_flags bị xóa sau khi vẽ Chart 2", "Chứa file reviews.csv đã rút gọn; không commit F8_listing_flags vì Doanh chưa dùng tới"], "t": 35}, {"id": 36, "q": "[Thiện - Ethics] Bộ dữ liệu Airbnb Sicily sử dụng giấy phép nào, và Thiện giao thông tin License/Policy cho ai để đưa vào README?", "o": ["MIT License; giao cho Huy", "CC BY 4.0; giao cho Phương", "CC BY-NC 4.0; giao cho Triết", "Apache 2.0; giao cho Nguyên"], "t": 25}, {"id": 37, "q": "[Thiện - Ethics] Đầu vào và đầu ra trong thẻ vai trò của Thiện (Ethics and Privacy Officer) được mô tả như thế nào?", "o": ["Nhận df_clean từ Huy; giao lại cho Tân và Nguyên", "Không nhận dữ liệu từ thành viên khác (tự kiểm tra nguồn & chính sách); giao License/Policy cho Phương và working dataset sau kiểm tra cho Doanh, Tân", "Nhận danh sách 90 cột từ Nguyên; giao 14 cột cho Triết", "Nhận 4 biểu đồ từ Doanh để kiểm duyệt quyền riêng tư trước khi nộp"], "t": 35}, {"id": 38, "q": "[Thiện - Ethics] Hạn chế về việc ghi chép sử dụng AI được Thiện nêu trong thẻ là gì?", "o": ["Nhóm hoàn toàn không có mục ghi chú AI trong báo cáo", "Ghi chép AI của từng thành viên chỉ ở mức khái quát, không có bản ghi chi tiết mọi hành động nên không xác nhận chính xác AI dùng ở bước nào nếu thiếu bằng chứng", "Chỉ có Data Engineer mới ghi chép việc sử dụng AI", "Inside Airbnb cấm sử dụng mọi công cụ AI khi phân tích dữ liệu"], "t": 35}, {"id": 39, "q": "[Thiện - Ethics] Ngoài ghi chép AI, hai hạn chế nào khác được Thiện thẳng thắn thừa nhận?", "o": ["Loại cột PII không đảm bảo 0% rủi ro riêng tư; và không thực hiện đánh giá pháp lý độc lập về giấy phép/chính sách", "Chưa kịp đọc giấy phép CC BY 4.0; và vẫn giữ lại tên host trong df_clean", "Không biết ngày snapshot của dữ liệu; và chưa rà soát file reviews.csv", "Chỉ rà soát được 48 cột đầu tiên; và không có quyền truy cập GitHub repo"], "t": 35}, {"id": 40, "q": "[Liên vai trò] Tại ngưỡng tối thiểu 20 listing/nhóm, 449 nhóm nhỏ chiếm bao nhiêu % tổng số nhóm nhưng chỉ chứa bao nhiêu % tổng số listing?", "o": ["63,7% số nhóm (449/705) nhưng chỉ chứa 5,0% tổng số listing (2.599/51.864)", "5,0% số nhóm (449/705) nhưng chứa tới 63,7% tổng số listing", "63,7% số nhóm (449/705) và chứa 15,15% tổng số listing (7.859/51.864)", "36,3% số nhóm (256/705) và chứa 5,0% tổng số listing (2.599/51.864)"], "t": 35}, {"id": 41, "q": "[Liên vai trò] Chuỗi luồng dữ liệu ĐÚNG từ dữ liệu gốc đến khi vẽ xong Chart 4 (trạng thái cuối) và nộp bài là gì?", "o": ["Inside Airbnb → Nguyên tạo df_clean → Huy tính F8_status_counts.csv → Doanh vẽ Chart 4 → Triết nộp Blackboard", "Inside Airbnb → Huy (df_clean) → Tân (F8_status_counts.csv) → Doanh (vẽ Chart 4) → Phương (gộp notebook, xuất PDF) → Huy (upload Blackboard)", "Inside Airbnb → Thiện (df_clean) → Doanh (F8_status_counts.csv) → Tân (vẽ Chart 4) → Phương (upload Blackboard)", "Inside Airbnb → Huy (df_clean) → Nguyên (F8_status_counts.csv) → Doanh (vẽ Chart 4) → Phương (upload Blackboard)"], "t": 35}];
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    async function rpcCall(fnName, body) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fnName}`, {
+        method: "POST",
+        headers: {
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error((data && data.message) || `HTTP ${res.status}`);
+      }
+      return data;
+    }
+
+    const screenStart = document.getElementById("screen-start");
+    const screenQuiz = document.getElementById("screen-quiz");
+    const screenResult = document.getElementById("screen-result");
+    const watermarkEl = document.getElementById("watermark");
+
+    let quizItems = [];
+    let currentIdx = 0;
+    let studentName = "";
+    let answersPayload = [];
+    let tabSwitches = 0;
+    let autoSkipped = 0;
+    let timedOut = 0;
+    let quizStartTime = 0;
+    let qTimerInterval = null;
+    let qDeadline = 0;
+    let qTotalMs = 0;
+    let quizActive = false;
+    let awaySince = null;
+    let lockedCurrent = false;
+
+    function setupWatermark(name) {
+      const svg = encodeURIComponent(
+        `<svg xmlns='http://www.w3.org/2000/svg' width='280' height='150'>
+          <text x='20' y='85' fill='white' font-family='sans-serif' font-size='15' transform='rotate(-22 140 75)'>${name} · IT135IU</text>
+        </svg>`
+      );
+      watermarkEl.style.backgroundImage = `url("data:image/svg+xml,${svg}")`;
+      watermarkEl.style.display = "block";
+    }
+
+    function showCheatWarning(msg) {
+      const b = document.getElementById("cheat-banner");
+      b.textContent = msg;
+      b.style.display = "block";
+      setTimeout(() => { b.style.display = "none"; }, 4000);
+    }
+
+    function handleLeaveFocus() {
+      if (!quizActive || lockedCurrent) return;
+      if (awaySince === null) {
+        awaySince = Date.now();
+        tabSwitches++;
+        showCheatWarning(`⚠️ Phát hiện rời màn hình làm bài (lần ${tabSwitches}). Rời quá 1,5 giây sẽ tự khóa câu này!`);
+      }
+    }
+
+    function handleReturnFocus() {
+      if (!quizActive || awaySince === null) return;
+      const awayMs = Date.now() - awaySince;
+      awaySince = null;
+      if (awayMs > 1500 && !lockedCurrent) {
+        autoSkipped++;
+        showCheatWarning(`🚫 Bạn đã rời màn hình ${(awayMs/1000).toFixed(1)}s — câu này bị khóa (0 điểm) và chuyển tiếp!`);
+        recordAnswer(-2);
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) handleLeaveFocus();
+      else handleReturnFocus();
+    });
+    window.addEventListener("blur", handleLeaveFocus);
+    window.addEventListener("focus", handleReturnFocus);
+
+    document.addEventListener("contextmenu", (e) => { if (quizActive) e.preventDefault(); });
+    document.addEventListener("copy", (e) => { if (quizActive) e.preventDefault(); });
+    document.addEventListener("cut", (e) => { if (quizActive) e.preventDefault(); });
+    document.addEventListener("keydown", (e) => {
+      if (!quizActive) return;
+      const k = e.key.toLowerCase();
+      if (
+        e.key === "F12" ||
+        e.key === "PrintScreen" ||
+        ((e.ctrlKey || e.metaKey) && ["c", "x", "u", "s", "p", "a"].includes(k)) ||
+        ((e.ctrlKey || e.metaKey) && e.shiftKey && ["i", "j", "c"].includes(k))
+      ) {
+        e.preventDefault();
+        showCheatWarning("⚠️ Đã chặn phím tắt sao chép / kiểm tra mã nguồn trong lúc làm bài.");
+      }
+    });
+
+    function renderQuestion() {
+      if (currentIdx >= quizItems.length) {
+        finishQuiz();
+        return;
+      }
+      lockedCurrent = false;
+      const item = quizItems[currentIdx];
+      document.getElementById("q-counter").textContent = `Câu ${currentIdx + 1} / ${quizItems.length}`;
+      document.getElementById("q-student").textContent = studentName;
+      document.getElementById("question-text").textContent = item.q;
+
+      const optWrap = document.getElementById("options-container");
+      optWrap.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+      item.shuffledOpts.forEach((optObj, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.innerHTML = `<span class="opt-letter">${letters[idx]}</span><span></span>`;
+        btn.querySelector("span:last-child").textContent = optObj.text;
+        btn.onclick = () => recordAnswer(idx);
+        optWrap.appendChild(btn);
+      });
+
+      clearInterval(qTimerInterval);
+      qTotalMs = item.t * 1000;
+      qDeadline = Date.now() + qTotalMs;
+      updateTimerUI();
+      qTimerInterval = setInterval(updateTimerUI, 100);
+    }
+
+    function updateTimerUI() {
+      const remMs = Math.max(0, qDeadline - Date.now());
+      const remSec = Math.ceil(remMs / 1000);
+      const pct = (remMs / qTotalMs) * 100;
+      const pill = document.getElementById("timer-pill");
+      const fill = document.getElementById("progress-fill");
+
+      pill.textContent = `${remSec}s`;
+      fill.style.width = `${pct}%`;
+
+      pill.classList.remove("warn", "danger");
+      fill.classList.remove("warn", "danger");
+      if (remSec <= 5) {
+        pill.classList.add("danger");
+        fill.classList.add("danger");
+      } else if (remSec <= 10) {
+        pill.classList.add("warn");
+        fill.classList.add("warn");
+      }
+
+      if (remMs <= 0 && !lockedCurrent) {
+        timedOut++;
+        recordAnswer(-1);
+      }
+    }
+
+    function recordAnswer(chosenPos) {
+      if (lockedCurrent) return;
+      lockedCurrent = true;
+      clearInterval(qTimerInterval);
+
+      const item = quizItems[currentIdx];
+      let origIndex = -1;
+      let chosenText = "[Hết thời gian]";
+      if (chosenPos >= 0) {
+        const chosenObj = item.shuffledOpts[chosenPos];
+        origIndex = chosenObj.origIdx;
+        chosenText = chosenObj.text;
+      } else if (chosenPos === -2) {
+        chosenText = "[Bị khóa do rời màn hình > 1,5s]";
+      }
+
+      answersPayload.push({
+        id: item.id,
+        chosen_index: origIndex,
+        chosen_text: chosenText
+      });
+
+      currentIdx++;
+      setTimeout(renderQuestion, 140);
+    }
+
+    async function finishQuiz() {
+      quizActive = false;
+      clearInterval(qTimerInterval);
+      watermarkEl.style.display = "none";
+
+      const durationSec = Math.max(1, Math.round((Date.now() - quizStartTime) / 1000));
+      screenQuiz.classList.add("hidden");
+      screenResult.classList.remove("hidden");
+
+      document.getElementById("res-time").textContent = `${Math.floor(durationSec/60)}p ${durationSec%60}s`;
+      document.getElementById("res-tabs").textContent = `${tabSwitches}`;
+
+      const statusEl = document.getElementById("res-sync-status");
+      const rev = document.getElementById("review-list");
+
+      try {
+        const graded = await rpcCall("submit_and_grade_quiz", {
+          p_student_name: studentName,
+          p_answers: answersPayload,
+          p_duration_seconds: durationSec,
+          p_tab_switches: tabSwitches,
+          p_auto_skipped: autoSkipped,
+          p_timed_out: timedOut
+        });
+
+        const pct = Number(graded.percentage);
+        const passed = pct >= 80;
+        document.getElementById("res-title").innerHTML = passed
+          ? `🎉 ${studentName} — <span class="pass">ĐẠT (${pct}%)</span>`
+          : `📌 ${studentName} — <span class="fail">CHƯA ĐẠT (${pct}%)</span>`;
+        document.getElementById("res-score").textContent = `${graded.score}/${graded.total}`;
+        document.getElementById("res-pct").textContent = `${pct}%`;
+        document.getElementById("res-pct").className = `stat-val ${passed ? "pass" : "fail"}`;
+        statusEl.textContent = "✅ Đã chấm điểm trên máy chủ và lưu kết quả thành công.";
+        statusEl.style.color = "#6ee7b7";
+
+        const wrongList = graded.wrong_details || [];
+        if (wrongList.length === 0) {
+          rev.innerHTML = `<p style="color:#6ee7b7;font-weight:600;">Xuất sắc! Bạn trả lời đúng 100% cả 41 câu.</p>`;
+        } else {
+          rev.innerHTML = wrongList.map((w, i) => `
+            <div class="review-item">
+              <div class="q">${i + 1}. ${w.q}</div>
+              <div class="ans-you">✗ Bạn chọn: ${w.your}</div>
+              <div class="ans-ok">✓ Đáp án đúng: ${w.correct}</div>
+              <div class="expl">💡 ${w.expl}</div>
+            </div>
+          `).join("");
+        }
+      } catch (err) {
+        document.getElementById("res-title").textContent = "Lỗi chấm điểm";
+        statusEl.textContent = "⚠️ Không thể gửi bài lên máy chủ: " + err.message;
+        statusEl.style.color = "#fca5a5";
+      }
+    }
+
+    document.getElementById("btn-start").addEventListener("click", async () => {
+      const sel = document.getElementById("student-select").value;
+      const errBox = document.getElementById("start-error");
+      errBox.style.display = "none";
+
+      if (!sel) {
+        errBox.textContent = "Vui lòng chọn tên của bạn trước khi bắt đầu.";
+        errBox.style.display = "block";
+        return;
+      }
+
+      const btn = document.getElementById("btn-start");
+      btn.disabled = true;
+      btn.textContent = "Đang kiểm tra lượt làm bài...";
+
+      try {
+        const check = await rpcCall("check_student_attempt", { p_student_name: sel });
+        if (check && check.already_submitted) {
+          errBox.textContent = `Bạn (${sel}) đã hoàn thành bài kiểm tra rồi (${check.score}/${check.total} — ${check.percentage}%). Mỗi thành viên chỉ làm 1 lượt duy nhất.`;
+          errBox.style.display = "block";
+          btn.disabled = false;
+          btn.textContent = "Bắt đầu làm bài (41 câu)";
+          return;
+        }
+      } catch (e) {
+        errBox.textContent = "Không kết nối được máy chủ kiểm tra: " + e.message;
+        errBox.style.display = "block";
+        btn.disabled = false;
+        btn.textContent = "Bắt đầu làm bài (41 câu)";
+        return;
+      }
+
+      studentName = sel;
+      quizItems = shuffle(QUESTIONS).map(item => {
+        const optsWithIdx = item.o.map((txt, i) => ({ text: txt, origIdx: i }));
+        return { ...item, shuffledOpts: shuffle(optsWithIdx) };
+      });
+
+      currentIdx = 0;
+      answersPayload = [];
+      tabSwitches = 0;
+      autoSkipped = 0;
+      timedOut = 0;
+      awaySince = null;
+      quizStartTime = Date.now();
+      quizActive = true;
+
+      setupWatermark(studentName);
+      screenStart.classList.add("hidden");
+      screenQuiz.classList.remove("hidden");
+      renderQuestion();
+    });
+  </script>
+</body>
+</html>
